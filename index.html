@@ -85,6 +85,10 @@
   /* ---------- Pain scale / form validation ---------- */
   .pain-scale-labels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:6px;}
   .checkin-validation{font-size:12px;color:var(--danger);margin-top:10px;min-height:14px;}
+  .hn-confirm{background:var(--warn-bg);color:var(--warn-text);border-radius:12px;padding:12px;margin-top:10px;font-size:14px;line-height:1.5;font-weight:600;}
+  .hn-confirm button{display:block;width:100%;margin-top:8px;padding:11px;border-radius:999px;font-size:14.5px;font-weight:700;font-family:var(--font);cursor:pointer;}
+  .hn-confirm .yes{background:var(--teal);color:#fff;border:none;}
+  .hn-confirm .no{background:#fff;color:var(--navy);border:1.5px solid var(--border);}
   .card .primary-btn{margin-top:14px;}
 
   /* ---------- Home footer ---------- */
@@ -518,8 +522,9 @@
     </div>
     <div class="field">
       <label data-t="onboardHNLabel">Hospital Number (HN)</label>
-      <input type="text" id="input-hn" placeholder="1234567" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <input type="text" id="input-hn" placeholder="C1234567" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <div class="hint" data-t="onboardHNHint">Printed on your hospital card or appointment slip.</div>
+      <div class="hn-confirm hidden" id="hn-confirm"></div>
       <div class="checkin-validation" id="hn-validation"></div>
     </div>
     <div class="field consent-block" id="consent-block">
@@ -726,7 +731,10 @@ en: {
   onboardLead:"This helps the app show you the right recovery phase and exercises for where you are today.",
   onboardDateLabel:"Date of your shoulder surgery",
   onboardHNLabel:"Hospital Number (HN)",
-  onboardHNHint:"Printed on your hospital card or appointment slip.",
+  onboardHNHint:"Printed on your hospital card or appointment slip. If it starts with the letter C, type the C too.",
+  hnCheckC:"Does the HN on your hospital card start with the letter C? Please check.",
+  hnAddC:"Yes — use {hn}",
+  hnDigitsOnly:"No, my HN is numbers only",
   consentTitle:"Your Privacy",
   consentText:"By continuing, you agree that your HN, surgery date, pain scores, exercise progress and shoulder questionnaire answers will be recorded and shared with your care team to support your recovery, in line with Thailand's Personal Data Protection Act (PDPA).",
   consentCheckboxLabel:"I have read and agree to the above.",
@@ -1092,7 +1100,10 @@ th: {
   onboardLead:"ข้อมูลนี้จะช่วยให้แอปแสดงระยะการฟื้นตัวและท่าบริหารที่เหมาะกับท่านในตอนนี้",
   onboardDateLabel:"วันที่ท่านผ่าตัดหัวไหล่",
   onboardHNLabel:"หมายเลขประจำตัวผู้ป่วย (HN)",
-  onboardHNHint:"ดูได้จากบัตรโรงพยาบาลหรือใบนัดของท่าน",
+  onboardHNHint:"ดูได้จากบัตรโรงพยาบาลหรือใบนัดของท่าน หากขึ้นต้นด้วยตัว C ให้พิมพ์ C ด้วย",
+  hnCheckC:"เลข HN บนบัตรโรงพยาบาลของท่านขึ้นต้นด้วยตัว C หรือไม่ กรุณาตรวจสอบ",
+  hnAddC:"ใช่ — ใช้ {hn}",
+  hnDigitsOnly:"ไม่ใช่ เลข HN ของฉันเป็นตัวเลขอย่างเดียว",
   consentTitle:"ความเป็นส่วนตัวของท่าน",
   consentText:"การกดดำเนินการต่อ ถือว่าท่านยินยอมให้บันทึกและส่งข้อมูลหมายเลข HN วันที่ผ่าตัด ระดับความปวด ความคืบหน้าการทำท่าบริหาร และคำตอบแบบประเมินไหล่ของท่าน ให้แก่ทีมผู้ดูแลเพื่อใช้ติดตามการฟื้นตัวของท่าน ทั้งนี้เป็นไปตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA)",
   consentCheckboxLabel:"ข้าพเจ้าได้อ่านและยินยอมตามข้อความข้างต้น",
@@ -2518,9 +2529,32 @@ function openOnboard(prefill){
   consentBlock.style.display = STATE.consentGiven ? 'none' : 'block';
   document.getElementById('input-consent').checked = false;
   document.getElementById('hn-validation').textContent = '';
+  document.getElementById('hn-confirm').classList.add('hidden');
   document.getElementById('consent-validation').textContent = '';
   document.getElementById('date-validation').textContent = '';
   document.getElementById('onboard').classList.remove('hidden');
+}
+
+// Many HNs at this hospital start with the letter C, and patients often leave
+// it off — which files the same patient under two HNs. A numbers-only HN is
+// asked about once, with the C version one tap away; it is never forced,
+// because some HNs really are numbers only.
+function hnNeedsCCheck(hn){ return /^\d+$/.test(hn) && STATE.hnDigitsConfirmed !== hn; }
+function showHnCCheck(hn){
+  const c = CONTENT[STATE.lang];
+  const box = document.getElementById('hn-confirm');
+  box.innerHTML = `${c.hnCheckC}
+    <button class="yes" onclick="answerHnCCheck(true)">${fill(c.hnAddC, { hn:'C' + hn })}</button>
+    <button class="no" onclick="answerHnCCheck(false)">${c.hnDigitsOnly}</button>`;
+  box.classList.remove('hidden');
+}
+function answerHnCCheck(addC){
+  const input = document.getElementById('input-hn');
+  const hn = normalizeHn(input.value);
+  if(addC) input.value = 'C' + hn;
+  else { STATE.hnDigitsConfirmed = hn; saveState(); }
+  document.getElementById('hn-confirm').classList.add('hidden');
+  saveOnboard();
 }
 function closeOnboard(){ document.getElementById('onboard').classList.add('hidden'); renderAll(); }
 async function saveOnboard(){
@@ -2529,6 +2563,7 @@ async function saveOnboard(){
   document.getElementById('date-validation').textContent = '';
   document.getElementById('consent-validation').textContent = '';
   document.getElementById('hn-validation').textContent = '';
+  document.getElementById('hn-confirm').classList.add('hidden');
 
   if(!d && !STATE.surgeryDate){
     document.getElementById('date-validation').textContent = c.dateRequiredValidation;
@@ -2557,6 +2592,7 @@ async function saveOnboard(){
     document.getElementById('hn-validation').textContent = c.hnRejectedValidation;
     return;
   }
+  if(hnNeedsCCheck(newHn)){ showHnCCheck(newHn); return; }
   if(newHn !== STATE.hn) STATE.registered = false; // a changed HN needs its own registration
 
   STATE.consentGiven = true;
@@ -2608,6 +2644,10 @@ function renderAll(){
     openOnboard(false);
   } else if(STATE.consentGiven && !STATE.hn){
     promptForHn(); // set up before HN was required: nothing can be sent without it
+  } else if(STATE.consentGiven && hnNeedsCCheck(STATE.hn)){
+    // Set up before the app asked about the C: check once, with their HN filled in.
+    openOnboard(true);
+    showHnCCheck(STATE.hn);
   } else if(STATE.consentGiven && !STATE.registered){
     // Registers silently in the background — no prompt unless the HN is refused.
     if(await registerPatient() === 'rejected') promptForHn();
