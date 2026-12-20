@@ -16,10 +16,13 @@
  *   - It does NOT prove a person owns the HN they typed. Someone who knows a
  *     patient's HN could submit check-ins under it from their own phone.
  *     Because of that, nothing one device sends can overwrite another
- *     device's rows (check-ins merge per HN + date + device), and when an HN
- *     has been used from more than one device, every row for it is marked in
- *     the `multipleDevices` column so staff can check with the patient
- *     (a new phone or a family member's phone is the usual reason).
+ *     device's rows (check-ins merge per HN + date + device), and when
+ *     answers for an HN have come from more than one device, every row for
+ *     it is marked in the `multipleDevices` column so staff can check with
+ *     the patient (a new phone or a family member's phone is the usual
+ *     reason). A device that only set the app up doesn't count: patients
+ *     often set it up twice — in LINE and then Safari, or again after adding
+ *     it to the home screen — and each setup gets its own device ID.
  *
  * SETUP — do all four steps, the last one matters most:
  *   1. Open your Google Sheet > Extensions > Apps Script.
@@ -39,7 +42,7 @@
  * apps-script/README.md.
  */
 
-var SCRIPT_VERSION = '2026-09-26b';
+var SCRIPT_VERSION = '2026-12-20';
 var SHARED_TOKEN = 'REPLACE_WITH_A_LONG_RANDOM_VALUE_THEN_SET_THE_SAME_VALUE_AS_APPS_SCRIPT_TOKEN_IN_VERCEL';
 
 var MAX_REQUESTS_PER_HN_PER_HOUR = 30; // generous for real use, low enough to blunt a scripted flood
@@ -292,9 +295,10 @@ function recordDevice(payload, deviceId) {
 function handleRegistration(payload) {
   var deviceId = deviceIdFor(payload.deviceToken);
   var result = recordDevice(payload, deviceId);
-  // Whenever the HN has more than one phone, not only on the request that added
-  // the second one: if flagging failed partway before, a retry must finish it.
-  if (result.devices > 1) markMultipleDevices(payload.hn);
+  // Setting the app up again (adding it to the home screen, or opening it in
+  // Safari/Chrome from LINE) makes a new phone ID for the same person, so a
+  // registration alone never raises the more-than-one-phone flag; only a
+  // second phone that actually sends answers does (see applyMultiDeviceFlag).
   updatePatientSummary(payload.hn);
   return { ok: true, action: result.isNew ? 'registered' : 'updated', devices: result.devices };
 }
@@ -303,8 +307,7 @@ function handleCheckin(payload) {
   var deviceId = deviceIdFor(payload.deviceToken);
   // A check-in also counts as registration, so a phone whose registration
   // request never arrived is still recorded.
-  var reg = recordDevice(payload, deviceId);
-  if (reg.devices > 1) markMultipleDevices(payload.hn); // idempotent — see handleRegistration
+  recordDevice(payload, deviceId);
 
   var sheet = ensureSheet('CheckIns', CHECKIN_COLUMNS);
   var columns = CHECKIN_COLUMNS;
@@ -316,7 +319,7 @@ function handleCheckin(payload) {
   var values = {};
   columns.forEach(function (col) { values[col] = payload[col]; });
   values.deviceId = deviceId;
-  values.multipleDevices = reg.devices > 1 ? MULTI_DEVICE_FLAG : '';
+  values.multipleDevices = submittingDevices(payload.hn, deviceId) > 1 ? MULTI_DEVICE_FLAG : '';
   values.receivedAt = new Date();
 
   for (var i = 1; i < data.length; i++) {
@@ -325,12 +328,14 @@ function handleCheckin(payload) {
     if (cellToString(data[i][devCol]) !== deviceId) continue;
     // Same patient, same day, same phone — a retry: overwrite, don't append.
     sheet.getRange(i + 1, 1, 1, columns.length).setValues([rowFor(columns, values)]);
+    applyMultiDeviceFlag(payload.hn);
     updatePatientSummary(payload.hn);
     return { ok: true, action: 'merged', row: i + 1 };
   }
 
   sheet.appendRow(rowFor(columns, values));
   var row = sheet.getLastRow();
+  applyMultiDeviceFlag(payload.hn);
   updatePatientSummary(payload.hn);
   return { ok: true, action: 'inserted', row: row };
 }
@@ -371,8 +376,7 @@ function handleUcla(payload) {
   }
 
   var deviceId = deviceIdFor(payload.deviceToken);
-  var reg = recordDevice(payload, deviceId);
-  if (reg.devices > 1) markMultipleDevices(payload.hn);
+  recordDevice(payload, deviceId);
 
   var sheet = ensureSheet('UCLA', UCLA_COLUMNS);
   var columns = UCLA_COLUMNS;
@@ -392,7 +396,7 @@ function handleUcla(payload) {
   if (payload.forwardFlexion === 0 && /not yet/i.test(cellToString(payload.flexionNote))) {
     values.forwardFlexionAnswer = 'Not yet allowed to lift the arm by itself (scored 0)';
   }
-  values.multipleDevices = reg.devices > 1 ? MULTI_DEVICE_FLAG : '';
+  values.multipleDevices = submittingDevices(payload.hn, deviceId) > 1 ? MULTI_DEVICE_FLAG : '';
   values.receivedAt = new Date();
 
   var data = sheet.getDataRange().getValues();
@@ -403,11 +407,13 @@ function handleUcla(payload) {
     if (cellToString(data[i][devCol]) !== deviceId) continue;
     // Same patient, same time point, same phone — a retry: overwrite, don't append.
     sheet.getRange(i + 1, 1, 1, columns.length).setValues([rowFor(columns, values)]);
+    applyMultiDeviceFlag(payload.hn);
     updatePatientSummary(payload.hn);
     return { ok: true, action: 'merged', row: i + 1, total: total };
   }
   sheet.appendRow(rowFor(columns, values));
   var row = sheet.getLastRow();
+  applyMultiDeviceFlag(payload.hn);
   updatePatientSummary(payload.hn);
   return { ok: true, action: 'inserted', row: row, total: total };
 }
@@ -429,14 +435,12 @@ function updatePatientSummary(hn) {
     ucla2: '', ucla6: '', ucla12: '', ucla24: '', latestGrade: '', multipleDevices: '', updatedAt: new Date() };
 
   var reg = ensureSheet('Registrations', REGISTRATION_COLUMNS).getDataRange().getValues();
-  var devices = 0;
   for (var r = 1; r < reg.length; r++) {
     if (cellToString(reg[r][0]) !== hn) continue;
-    devices++;
     var sd = cellToString(reg[r][REGISTRATION_COLUMNS.indexOf('surgeryDate')]);
     if (sd) s.surgeryDate = sd;
   }
-  if (devices > 1) s.multipleDevices = MULTI_DEVICE_FLAG;
+  if (submittingDevices(hn) > 1) s.multipleDevices = MULTI_DEVICE_FLAG;
 
   var ci = ensureSheet('CheckIns', CHECKIN_COLUMNS).getDataRange().getValues();
   var dCol = CHECKIN_COLUMNS.indexOf('date'), pCol = CHECKIN_COLUMNS.indexOf('painScore'), sdCol = CHECKIN_COLUMNS.indexOf('surgeryDate');
@@ -482,16 +486,39 @@ function updatePatientSummary(hn) {
   sheet.appendRow(rowFor(SUMMARY_COLUMNS, s));
 }
 
-/** Marks every existing check-in and questionnaire for this HN once a second device appears. */
-function markMultipleDevices(hn) {
+/**
+ * How many different phones have sent check-ins or questionnaires for this
+ * HN (plus `alsoDeviceId`, the phone sending right now). Phones that only
+ * registered don't count: the same patient setting the app up again in
+ * another browser, or on the home screen, gets a new phone ID each time.
+ */
+function submittingDevices(hn, alsoDeviceId) {
+  var ids = {};
+  if (alsoDeviceId) ids[alsoDeviceId] = true;
   [['CheckIns', CHECKIN_COLUMNS], ['UCLA', UCLA_COLUMNS]].forEach(function (tab) {
-    var sheet = ensureSheet(tab[0], tab[1]);
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(tab[0]);
+    if (!sheet) return;
+    var data = sheet.getDataRange().getValues();
+    var hnCol = tab[1].indexOf('hn'), devCol = tab[1].indexOf('deviceId');
+    for (var r = 1; r < data.length; r++) {
+      if (cellToString(data[r][hnCol]) === cellToString(hn) && cellToString(data[r][devCol])) ids[cellToString(data[r][devCol])] = true;
+    }
+  });
+  return Object.keys(ids).length;
+}
+
+/** Sets or clears the more-than-one-phone flag on every check-in and questionnaire row for this HN. */
+function applyMultiDeviceFlag(hn) {
+  var flag = submittingDevices(hn) > 1 ? MULTI_DEVICE_FLAG : '';
+  [['CheckIns', CHECKIN_COLUMNS], ['UCLA', UCLA_COLUMNS]].forEach(function (tab) {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(tab[0]);
+    if (!sheet) return;
     var data = sheet.getDataRange().getValues();
     var hnCol = tab[1].indexOf('hn');
     var flagCol = tab[1].indexOf('multipleDevices');
     for (var r = 1; r < data.length; r++) {
-      if (cellToString(data[r][hnCol]) === cellToString(hn) && cellToString(data[r][flagCol]) === '') {
-        sheet.getRange(r + 1, flagCol + 1).setValue(MULTI_DEVICE_FLAG);
+      if (cellToString(data[r][hnCol]) === cellToString(hn) && cellToString(data[r][flagCol]) !== flag) {
+        sheet.getRange(r + 1, flagCol + 1).setValue(flag);
       }
     }
   });
@@ -507,15 +534,17 @@ function setUpSheets() {
 }
 
 /**
- * Run once from the editor after pasting this version to fill "Patient
- * Summary" for patients who sent data before it existed.
+ * Run once from the editor after pasting a new version: re-checks the
+ * more-than-one-phone flag on every row (clearing ones an earlier version
+ * raised for a patient who only set the app up twice) and refreshes
+ * "Patient Summary" for every patient.
  */
 function rebuildPatientSummary() {
   var data = ensureSheet('Registrations', REGISTRATION_COLUMNS).getDataRange().getValues();
   var seen = {};
   for (var r = 1; r < data.length; r++) {
     var hn = cellToString(data[r][0]);
-    if (hn && !seen[hn]) { seen[hn] = true; updatePatientSummary(hn); }
+    if (hn && !seen[hn]) { seen[hn] = true; applyMultiDeviceFlag(hn); updatePatientSummary(hn); }
   }
   return 'Summary rebuilt for ' + Object.keys(seen).length + ' patient(s)';
 }

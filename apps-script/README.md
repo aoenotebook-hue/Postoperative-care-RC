@@ -74,9 +74,16 @@ under it from their own phone. To contain that:
 
 - Rows are merged per HN + date + **device**, so one phone can never
   overwrite another phone's check-in.
-- As soon as an HN has been used from more than one phone, every row for that
-  HN shows **"YES — check with patient"** in `multipleDevices`. Usually it's a
-  new phone or a family member's phone; if not, treat those rows with care.
+- As soon as answers for an HN have come from more than one phone, every
+  row for that HN shows **"YES — check with patient"** in `multipleDevices`.
+  Usually it's a new phone or a family member's phone; if not, treat those
+  rows with care.
+- A phone that only *set the app up* doesn't count. Patients often set it up
+  twice within minutes — first inside LINE and then in Safari/Chrome, or again
+  after adding it to the home screen (on iPhone the home-screen app keeps its
+  own storage) — and each setup appears as its own row in `Registrations`.
+- After pasting a new `Code.gs`, run `rebuildPatientSummary` once from the
+  editor: it re-checks this flag on every row and refreshes Patient Summary.
 
 ## UCLA shoulder questionnaire (`UCLA` tab)
 
