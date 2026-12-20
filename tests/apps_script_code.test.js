@@ -238,12 +238,34 @@ test('HN spellings sent straight to the backend are normalized to one key', () =
 test('rows left unflagged by an interrupted earlier request are flagged on the next request', () => {
   const sb = freshSandbox();
   checkin(sb, '1234567', PHONE_A, '2026-01-04');
-  register(sb, '1234567', PHONE_B);
-  // Simulate the flag write having failed after the second phone was recorded.
+  checkin(sb, '1234567', PHONE_B, '2026-01-05');
+  // Simulate the flag write having failed after the second phone's answers were saved.
   const flagCol = col(sb, 'multipleDevices');
   tab(sb, 'CheckIns').slice(1).forEach(r => { r[flagCol] = ''; });
-  register(sb, '1234567', PHONE_B); // e.g. the app re-registering at next launch
+  checkin(sb, '1234567', PHONE_B, '2026-01-05'); // e.g. the app resending
   assert.ok(tab(sb, 'CheckIns').slice(1).every(r => /YES/.test(r[flagCol])));
+});
+
+test('setting the app up again on another phone or browser, without sending answers, is not flagged', () => {
+  const sb = freshSandbox();
+  register(sb, '1234567', PHONE_A);           // e.g. inside LINE
+  register(sb, '1234567', PHONE_B);           // then in Safari / on the home screen
+  checkin(sb, '1234567', PHONE_B, '2026-01-05');
+  ucla(sb, '1234567', PHONE_B, 2);
+  assert.strictEqual(tab(sb, 'Registrations').length, 3, 'both setups are still recorded');
+  assert.strictEqual(tab(sb, 'CheckIns')[1][col(sb, 'multipleDevices')], '');
+  assert.strictEqual(tab(sb, 'UCLA')[1][ucol(sb, 'multipleDevices')], '');
+  const sum = tab(sb, 'Patient Summary');
+  assert.strictEqual(sum[1][sum[0].indexOf('Used on more than one phone?')], '');
+});
+
+test('rebuildPatientSummary clears flags an earlier version raised for a second setup only', () => {
+  const sb = freshSandbox();
+  register(sb, '1234567', PHONE_A);
+  checkin(sb, '1234567', PHONE_B, '2026-01-05');
+  tab(sb, 'CheckIns')[1][col(sb, 'multipleDevices')] = 'YES — check with patient'; // as the old rule wrote it
+  sb.rebuildPatientSummary();
+  assert.strictEqual(tab(sb, 'CheckIns')[1][col(sb, 'multipleDevices')], '');
 });
 
 function ucla(sb, hn, device, week, extra) {
