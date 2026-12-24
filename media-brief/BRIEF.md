@@ -1,7 +1,7 @@
 # Media brief for Antigravity / Gemini
 
 You are making photorealistic pictures and short videos for a patient app about
-recovery after rotator cuff repair. Real patients copy what they see, so a wrong
+recovery after rotator cuff repair, and for the clinic's website. Real patients copy what they see, so a wrong
 movement or the wrong arm can hurt someone. When unsure, stop and ask the owner,
 who is the surgeon.
 
@@ -66,7 +66,7 @@ Flow with the approved picture as the starting frame.
 | Batch | Items |
 |---|---|
 | 1 trial | reference pictures, `p1_1`, `sling_wear`, `anat_repair` |
-| 2 exercises | `pre_3`, `p1_2`–`p1_4`, `p2_1`–`p2_4`, `p3_3`, `p4_3`, `p4_4` |
+| 2 exercises | **first** `p1_4`, `p2_3`, `p4_4` (the app has no correct clip for these); then `pre_3`, `p1_2`, `p1_3`, `p2_1`, `p2_2`, `p2_4`, `p3_3`, `p4_3` |
 | 3 care and sleep | `dressing`, `pain_swelling`, `activity_precautions`, `sleep_position`, `side_sleeping` |
 | 4 anatomy | `anat_tear`, `anat_healing`, `anat_sling`, `anat_no_lift`, `res-rotator-cuff-anatomy` (picture only) |
 
