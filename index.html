@@ -2282,7 +2282,7 @@ function renderProgress(){
 
 /* ============================= RENDER: CARE ============================= */
 // Pictures and clips made with AI and approved by the surgeon: say so under each one.
-const AI_MEDIA = new Set(['p1_1','sling_wear','anat_repair']);
+const AI_MEDIA = new Set(['p1_1','p1_4','p2_3','sling_wear','anat_repair']);
 function aiMediaNote(id){
   return AI_MEDIA.has(id) ? `<div class="ai-media-note">${CONTENT[STATE.lang].aiMediaNote}</div>` : '';
 }
