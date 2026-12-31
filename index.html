@@ -140,6 +140,7 @@
   .ex-check.checked{background:var(--teal);border-color:var(--teal);}
   .ex-check svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:3;opacity:0;transition:.15s;}
   .ex-check.checked svg{opacity:1;}
+  .ai-media-note{background:#EEF1F5;color:var(--text);font-size:11.5px;line-height:1.4;padding:6px 12px;}
   .ex-media{display:none;position:relative;border-radius:12px;overflow:hidden;margin-top:12px;background:#000;}
   .ex-media.has-video,.ex-media.has-image{display:block;}
   .ex-media-video{width:100%;max-height:240px;display:block;object-fit:contain;background:#000;}
@@ -642,7 +643,7 @@ en: {
   progWeekShort:"Week {w}",
   progTimelineDue:"Now",
   progTimelineMissed:"Missed",
-  progCareTitle:"Care suggestions for you",
+  aiMediaNote:"Illustration made with AI", progCareTitle:"Care suggestions for you",
   careTips:{
     phase:[
       [],
@@ -828,7 +829,7 @@ en: {
       "No lifting, pushing, or pulling with the operated arm.",
       "Avoid smoking or nicotine products — they slow tendon and bone healing."
     ]},
-    { icon:"🦴", title:"Understanding Your Healing", items:[
+    { icon:"🦴", title:"Understanding Your Healing", video:"anat_repair", videoLabel:"How your torn tendon is repaired", items:[
       "Your tendon needs time to anchor back onto bone — this is why movement is strictly limited in the first weeks, even though the incision itself heals faster.",
       "Muscle fatigue and mild soreness after exercise is normal; a sharp, sudden, or tearing pain is not — stop and contact your team if that happens.",
       "Keep your shoulder blade relaxed and down during exercises — shrugging or hiking your shoulder is a common compensation pattern to avoid.",
@@ -849,7 +850,7 @@ en: {
     ],
     // Phase 2 — Weeks 0-6, Passive Protection
     [
-      {id:"p1_1", name:"Pendulum (Codman) swings", desc:"Lean forward and let the arm hang, swinging gently in small circles."},
+      {id:"p1_1", name:"Pendulum (Codman) swings", desc:"Keep your arm in the sling. Lean forward and rock your body slowly, so the arm moves in small, gentle circles."},
       {id:"p1_2", name:"Wrist & elbow exercises", desc:"Bend your wrist back and forth, and bend and straighten your elbow slowly."},
       {id:"p1_3", name:"Grip pump & ball squeeze", desc:"Open and close your hand, or gently squeeze a soft ball."},
       {id:"p1_4", name:"Passive forward elevation", desc:"Therapist-assisted or with a pulley — do not lift the arm yourself."},
@@ -1008,7 +1009,7 @@ th: {
   progWeekShort:"สัปดาห์ {w}",
   progTimelineDue:"ถึงเวลาแล้ว",
   progTimelineMissed:"พลาดไป",
-  progCareTitle:"คำแนะนำการดูแลสำหรับคุณ",
+  aiMediaNote:"ภาพประกอบสร้างด้วย AI", progCareTitle:"คำแนะนำการดูแลสำหรับคุณ",
   careTips:{
     phase:[
       [],
@@ -1194,7 +1195,7 @@ th: {
       "ห้ามยก ผลัก หรือดึงสิ่งของด้วยแขนข้างที่ผ่าตัด",
       "หลีกเลี่ยงการสูบบุหรี่หรือผลิตภัณฑ์นิโคติน เนื่องจากจะทำให้เอ็นและกระดูกหายช้าลง"
     ]},
-    { icon:"🦴", title:"ทำความเข้าใจกระบวนการฟื้นตัวของร่างกาย", items:[
+    { icon:"🦴", title:"ทำความเข้าใจกระบวนการฟื้นตัวของร่างกาย", video:"anat_repair", videoLabel:"การซ่อมเส้นเอ็นที่ฉีกขาดทำอย่างไร", items:[
       "เอ็นต้องใช้เวลายึดติดกับกระดูกใหม่ นี่คือเหตุผลที่ต้องจำกัดการเคลื่อนไหวอย่างเคร่งครัดในช่วงแรก แม้ว่าแผลภายนอกจะหายเร็วกว่าก็ตาม",
       "กล้ามเนื้อล้าและปวดเมื่อยเล็กน้อยหลังบริหารถือเป็นเรื่องปกติ แต่หากปวดแปลบทันทีหรือรู้สึกเหมือนมีอะไรฉีกขาด ควรหยุดและติดต่อทีมผู้ดูแลทันที",
       "พยายามผ่อนคลายสะบักและไม่ยกไหล่ขณะบริหาร การยกไหล่ชดเชยเป็นรูปแบบที่พบบ่อยและควรหลีกเลี่ยง",
@@ -1215,7 +1216,7 @@ th: {
     ],
     // Phase 2 — สัปดาห์ 0-6 ปกป้องแบบพาสซีฟ
     [
-      {id:"p1_1", name:"แกว่งแขนแบบลูกตุ้ม (Codman)", desc:"ก้มตัวและปล่อยแขนห้อย แกว่งเป็นวงกลมเล็กๆ เบาๆ"},
+      {id:"p1_1", name:"แกว่งแขนแบบลูกตุ้ม (Codman)", desc:"ใส่สลิงไว้ตลอด ก้มตัวแล้วโยกลำตัวช้าๆ ให้แขนขยับเป็นวงกลมเล็กๆ เบาๆ"},
       {id:"p1_2", name:"ท่าบริหารข้อมือและข้อศอก", desc:"งอข้อมือไปมา และงอ-เหยียดข้อศอกช้าๆ"},
       {id:"p1_3", name:"กำมือปั๊มและบีบลูกบอล", desc:"กำและแบมือ หรือบีบลูกบอลนุ่มเบาๆ"},
       {id:"p1_4", name:"ยกแขนแบบพาสซีฟ", desc:"ให้นักกายภาพบำบัดหรือรอกช่วยยก — ห้ามออกแรงยกเอง"},
@@ -2280,6 +2281,12 @@ function renderProgress(){
 }
 
 /* ============================= RENDER: CARE ============================= */
+// Pictures and clips made with AI and approved by the surgeon: say so under each one.
+const AI_MEDIA = new Set(['p1_1','sling_wear','anat_repair']);
+function aiMediaNote(id){
+  return AI_MEDIA.has(id) ? `<div class="ai-media-note">${CONTENT[STATE.lang].aiMediaNote}</div>` : '';
+}
+
 function careVideoBlock(sec){
   if(!sec.video) return '';
   const captionHtml = sec.videoLabel ? `<div class="care-video-caption-bar">${sec.videoLabel}</div>` : '';
@@ -2292,12 +2299,14 @@ function careVideoBlock(sec){
         onloadedmetadata="document.getElementById('carevid-${sec.video}').classList.add('has-video')"
         onloadeddata="document.getElementById('carevid-${sec.video}').classList.add('has-video')"
         onerror="this.remove()"
+        poster="images/${sec.video}.jpg"
         src="videos/${sec.video}.mp4"></video>
       <img class="care-video-img"
         oncontextmenu="return false" draggable="false"
         onload="document.getElementById('carevid-${sec.video}').classList.add('has-image')"
         onerror="this.remove()"
         src="images/${sec.video}.jpg">
+      ${aiMediaNote(sec.video)}
     </div>`;
 }
 
@@ -2392,12 +2401,14 @@ function renderExerciseList(){
             onloadedmetadata="document.getElementById('fig-${ex.id}').classList.add('has-video')"
             onloadeddata="document.getElementById('fig-${ex.id}').classList.add('has-video')"
             onerror="this.remove()"
+            poster="images/${ex.id}.jpg"
             src="videos/${ex.id}.mp4"></video>
           <img class="ex-media-img"
             oncontextmenu="return false" draggable="false"
             onload="document.getElementById('fig-${ex.id}').classList.add('has-image')"
             onerror="this.remove()"
             src="images/${ex.id}.jpg">
+          ${aiMediaNote(ex.id)}
         </div>`;
     return `
       <div class="ex-row${isPastPhase?' readonly':''}">

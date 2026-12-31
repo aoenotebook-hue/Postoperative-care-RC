@@ -10,7 +10,9 @@ const assert = require('assert');
 function run() {
   const src = fs.readFileSync(__dirname + '/../sw.js', 'utf8');
 
-  const existingKeys = ['shouldercare-v1', 'osteoporosis-care-v3', 'shouldercare-v0-old', 'some-other-unrelated-cache'];
+  // Read the current cache name from sw.js so a version bump doesn't need a test edit.
+  const current = 'shouldercare-' + /CACHE_PREFIX \+ '([^']+)'/.exec(require('fs').readFileSync(require('path').join(__dirname, '..', 'sw.js'), 'utf8'))[1];
+  const existingKeys = [current, 'osteoporosis-care-v3', 'shouldercare-v0-old', 'some-other-unrelated-cache'];
   const deleted = [];
   let activateHandler = null;
 
@@ -43,7 +45,7 @@ function run() {
     assert.ok(!deleted.includes('osteoporosis-care-v3'), 'FAIL: deleted a foreign app\'s cache');
     assert.ok(!deleted.includes('some-other-unrelated-cache'), 'FAIL: deleted an unrelated cache');
     assert.ok(deleted.includes('shouldercare-v0-old'), 'FAIL: did not clean up this app\'s own stale cache version');
-    assert.ok(!deleted.includes('shouldercare-v1'), 'FAIL: deleted this app\'s own current cache');
+    assert.ok(!deleted.includes(current), 'FAIL: deleted this app\'s own current cache');
 
     console.log('\nALL ASSERTIONS PASSED — cache cleanup only ever touches this app\'s own prefix');
   });
