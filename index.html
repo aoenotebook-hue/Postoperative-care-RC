@@ -2282,7 +2282,7 @@ function renderProgress(){
 
 /* ============================= RENDER: CARE ============================= */
 // Pictures and clips made with AI and approved by the surgeon: say so under each one.
-const AI_MEDIA = new Set(['p1_1','p1_4','p2_3','sling_wear','anat_repair']);
+const AI_MEDIA = new Set(['pre_3','p1_1','p1_2','p1_3','p1_4','p2_1','p2_3','p2_4','p3_3','p4_3','p4_4','sling_wear','anat_repair']);
 function aiMediaNote(id){
   return AI_MEDIA.has(id) ? `<div class="ai-media-note">${CONTENT[STATE.lang].aiMediaNote}</div>` : '';
 }
@@ -2296,14 +2296,14 @@ function careVideoBlock(sec){
       <video class="care-video-el" muted controls playsinline preload="metadata"
         controlsList="nodownload noremoteplayback" disablePictureInPicture
         oncontextmenu="return false" draggable="false"
-        onloadedmetadata="document.getElementById('carevid-${sec.video}').classList.add('has-video')"
-        onloadeddata="document.getElementById('carevid-${sec.video}').classList.add('has-video')"
+        onloadedmetadata="this.parentElement.classList.add('has-video')"
+        onloadeddata="this.parentElement.classList.add('has-video')"
         onerror="this.remove()"
         poster="images/${sec.video}.jpg"
         src="videos/${sec.video}.mp4"></video>
       <img class="care-video-img"
         oncontextmenu="return false" draggable="false"
-        onload="document.getElementById('carevid-${sec.video}').classList.add('has-image')"
+        onload="this.parentElement.classList.add('has-image')"
         onerror="this.remove()"
         src="images/${sec.video}.jpg">
       ${aiMediaNote(sec.video)}
@@ -2398,14 +2398,14 @@ function renderExerciseList(){
           <video class="ex-media-video" muted controls playsinline preload="metadata"
             controlsList="nodownload noremoteplayback" disablePictureInPicture
             oncontextmenu="return false" draggable="false"
-            onloadedmetadata="document.getElementById('fig-${ex.id}').classList.add('has-video')"
-            onloadeddata="document.getElementById('fig-${ex.id}').classList.add('has-video')"
+            onloadedmetadata="this.parentElement.classList.add('has-video')"
+            onloadeddata="this.parentElement.classList.add('has-video')"
             onerror="this.remove()"
             poster="images/${ex.id}.jpg"
             src="videos/${ex.id}.mp4"></video>
           <img class="ex-media-img"
             oncontextmenu="return false" draggable="false"
-            onload="document.getElementById('fig-${ex.id}').classList.add('has-image')"
+            onload="this.parentElement.classList.add('has-image')"
             onerror="this.remove()"
             src="images/${ex.id}.jpg">
           ${aiMediaNote(ex.id)}
