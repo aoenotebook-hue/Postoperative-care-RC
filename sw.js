@@ -10,7 +10,7 @@
 // prefix would delete that other app's offline cache too. Every key this
 // service worker creates or removes MUST start with CACHE_PREFIX.
 const CACHE_PREFIX = 'shouldercare-';
-const CACHE = CACHE_PREFIX + 'v4';
+const CACHE = CACHE_PREFIX + 'v5';
 const CORE = ['./', './index.html', './manifest.json', './images/icon-192.png', './images/icon-512.png'];
 
 self.addEventListener('install', event => {

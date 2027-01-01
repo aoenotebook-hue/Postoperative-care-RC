@@ -798,7 +798,7 @@ en: {
       "Your nerve block will numb the arm for several hours after surgery — plan your first dose of oral pain medication before the block fully wears off.",
       "Set up a wedge pillow or recliner for sleeping, and stage daily essentials (phone, water, remote, snacks) within reach at waist height before you go in."
     ]},
-    { icon:"👕", title:"Dressing (Shirts)", video:"dressing", videoLabel:"How to dress with your sling", items:[
+    { icon:"👕", title:"Dressing (Shirts)", video:"dressing", videoLabel:"Putting on a shirt: operated arm first", items:[
       "Use button-up shirts or loose tank tops.",
       "Lean forward to let the surgical arm hang.",
       "Insert the surgical arm into the sleeve first, then wrap the shirt around and put the unaffected arm into the other sleeve."
@@ -1164,7 +1164,7 @@ th: {
       "ยาชาเฉพาะที่จะทำให้แขนชาไปหลายชั่วโมงหลังผ่าตัด ควรวางแผนรับประทานยาแก้ปวดมื้อแรกก่อนที่ยาชาจะหมดฤทธิ์",
       "จัดเตรียมหมอนรูปลิ่มหรือเก้าอี้เอนสำหรับนอน และจัดวางของใช้ประจำวัน (โทรศัพท์ น้ำดื่ม รีโมท ของว่าง) ให้อยู่ในระดับเอวก่อนเข้ารับการผ่าตัด"
     ]},
-    { icon:"👕", title:"การแต่งกาย", video:"dressing", videoLabel:"วิธีสวมเสื้อขณะใส่สลิง", items:[
+    { icon:"👕", title:"การแต่งกาย", video:"dressing", videoLabel:"การสวมเสื้อ: สวมแขนข้างที่ผ่าตัดก่อน", items:[
       "ใช้เสื้อแบบกระดุมหน้าหรือเสื้อกล้ามแบบหลวม",
       "ก้มตัวไปข้างหน้าเพื่อให้แขนข้างที่ผ่าตัดห้อยลงตามธรรมชาติ",
       "สวมแขนข้างที่ผ่าตัดเข้าไปในแขนเสื้อก่อน จากนั้นคลุมเสื้อรอบตัวและสวมแขนข้างที่ไม่ได้ผ่าตัดเข้าแขนเสื้ออีกข้าง"
@@ -2282,7 +2282,7 @@ function renderProgress(){
 
 /* ============================= RENDER: CARE ============================= */
 // Pictures and clips made with AI and approved by the surgeon: say so under each one.
-const AI_MEDIA = new Set(['pre_3','p1_1','p1_2','p1_3','p1_4','p2_1','p2_2','p2_3','p2_4','p3_3','p4_3','p4_4','sling_wear','anat_repair']);
+const AI_MEDIA = new Set(['pre_3','p1_1','p1_2','p1_3','p1_4','p2_1','p2_2','p2_3','p2_4','p3_3','p4_3','p4_4','sling_wear','anat_repair','dressing','pain_swelling','activity_precautions','sleep_position','side_sleeping']);
 function aiMediaNote(id){
   return AI_MEDIA.has(id) ? `<div class="ai-media-note">${CONTENT[STATE.lang].aiMediaNote}</div>` : '';
 }
