@@ -6,7 +6,6 @@
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
-  "id": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#F3F5F8",
