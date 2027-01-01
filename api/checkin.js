@@ -22,6 +22,10 @@
 // can register by HN; how rows are kept apart per device, and how an HN used
 // from several phones is flagged, is handled in Code.gs.
 
+// The GitHub Pages copy of this same app has no server of its own, so its
+// patients' answers come here cross-origin. No other site is allowed.
+const ALLOWED_ORIGIN = 'https://aoenotebook-hue.github.io';
+
 const MAX_BODY_BYTES = 8 * 1024; // a check-in/registration payload is a few hundred bytes; refuse anything absurd
 const MAX_STRING_LEN = 500;
 const HN_PATTERN = /^[A-Za-z0-9\-/ ]{1,32}$/;
@@ -62,6 +66,18 @@ function sanitizePayload(payload) {
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store'); // this response can carry patient data; never cache it
+
+  res.setHeader('Vary', 'Origin');
+  if (req.headers && req.headers.origin === ALLOWED_ORIGIN) {
+    res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
+    if (req.method === 'OPTIONS') {
+      res.setHeader('Access-Control-Allow-Methods', 'POST');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.setHeader('Access-Control-Max-Age', '86400');
+      res.status(204).end();
+      return;
+    }
+  }
 
   if (req.method !== 'POST') {
     res.status(405).json({ ok: false, error: 'method not allowed' });

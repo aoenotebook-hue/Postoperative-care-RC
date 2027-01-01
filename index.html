@@ -1417,7 +1417,12 @@ const CLINIC_PHONE = "02 839 6000";
 // Same-origin proxy (api/checkin.js) — see apps-script/README.md for backend setup.
 // The real Apps Script URL and shared token live server-side as Vercel env vars,
 // never in this file, so nothing secret ships to the browser.
-const CHECKIN_API_URL = "./api/checkin";
+// GitHub Pages also serves this app (easybone.org and its QR code linked there),
+// but it has no /api, so that copy must send to the Vercel one. api/checkin.js
+// allows that origin. Without this, its patients' answers never leave the phone.
+const CHECKIN_API_URL = location.hostname === "aoenotebook-hue.github.io"
+  ? "https://postoperative-care-rc.vercel.app/api/checkin"
+  : "./api/checkin";
 // How long a check-in is kept locally before it's pruned from device storage (minimize retention).
 const CHECKIN_RETENTION_DAYS = 400; // covers the full ~1-year recovery timeline with margin
 
