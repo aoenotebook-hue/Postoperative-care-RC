@@ -174,6 +174,34 @@ async function run() {
     assert.strictEqual(res.statusCode, 400);
   });
 
+  const corsCall = async (method, origin, body) => {
+    const res = makeRes(); const headers = {};
+    res.setHeader = (k, v) => { headers[k] = v; };
+    res.end = () => {};
+    await handler({ method, body, headers: origin ? { origin } : {} }, res);
+    return { res, headers };
+  };
+
+  await test('lets the GitHub Pages copy of the app send answers, including the preflight', async () => {
+    const origin = 'https://aoenotebook-hue.github.io';
+    const pre = await corsCall('OPTIONS', origin);
+    assert.strictEqual(pre.res.statusCode, 204);
+    assert.strictEqual(pre.headers['Access-Control-Allow-Origin'], origin);
+    assert.strictEqual(pre.headers['Access-Control-Allow-Headers'], 'Content-Type');
+    global.fetch = async () => ({ ok: true, text: async () => JSON.stringify({ ok: true }) });
+    const post = await corsCall('POST', origin, validCheckin);
+    assert.strictEqual(post.res.body.ok, true);
+    assert.strictEqual(post.headers['Access-Control-Allow-Origin'], origin);
+  });
+
+  await test('allows no other website', async () => {
+    for (const origin of ['https://evil.example', 'https://aoenotebook-hue.github.io.evil.example', 'null', undefined]) {
+      const pre = await corsCall('OPTIONS', origin);
+      assert.strictEqual(pre.res.statusCode, 405);
+      assert.strictEqual(pre.headers['Access-Control-Allow-Origin'], undefined);
+    }
+  });
+
   console.log(`\n${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);
 }
